@@ -52,27 +52,32 @@ function inTriangle(x, y, a, b, c) {
   return !(neg && pos);
 }
 
-// Цвет точки в координатах 0..1. glyph — масштаб рисунка относительно значка.
+// Цвет точки в координатах 0..1: сердце.
+// Обычный значок — само сердце на прозрачном фоне (так его покажут
+// рабочие столы, которые не обрезают значки). Maskable — сердце на светло-
+// розовом фоне внутри безопасной зоны: Android обрежет фон кругом или
+// скруглённым квадратом по своей теме, а сердце останется целым.
 function sample(u, v, maskable) {
-  const bgInside = maskable ? true : sdRoundRect(u, v, 0.5, 0.5, 0.5, 0.5, 0.22) <= 0;
-  if (!bgInside) return null;
-  // фон — диагональный градиент
-  const t = (u + v) / 2;
-  let col = [Math.round(0x3a + (0x1f - 0x3a) * t), Math.round(0x7b + (0x4f - 0x7b) * t), Math.round(0xff + (0xd6 - 0xff) * t)];
+  const s = maskable ? 3.3 : 2.42;            // во сколько раз уменьшить сердце
+  const X = (u - 0.5) * s;
+  const Y = -(v - 0.5) * s + 0.12;            // сердце выше середины — поднимаем
+  const q = X * X + Y * Y - 1;
+  const inHeart = q * q * q - X * X * Y * Y * Y <= 0;
 
-  const k = maskable ? 0.62 : 0.74;           // у maskable рисунок в безопасной зоне
-  const x = (u - 0.5) / k + 0.5, y = (v - 0.5) / k + 0.5;
-
-  const frameOuter = sdRoundRect(x, y, 0.5, 0.5, 0.36, 0.29, 0.07);
-  const frameInner = sdRoundRect(x, y, 0.5, 0.5, 0.36 - 0.055, 0.29 - 0.055, 0.03);
-  const white = [255, 255, 255];
-  if (frameOuter <= 0 && frameInner > 0) return white;          // рамка
-  if (frameInner <= 0) {
-    if (Math.hypot(x - 0.64, y - 0.39) <= 0.06) return [255, 214, 90]; // солнце
-    if (inTriangle(x, y, [0.2, 0.74], [0.42, 0.44], [0.62, 0.74])) return white; // гора
-    if (inTriangle(x, y, [0.46, 0.74], [0.63, 0.54], [0.8, 0.74])) return [220, 232, 255];
+  if (inHeart) {
+    // сверху светлее, снизу насыщеннее
+    const t = Math.min(1, Math.max(0, (1.25 - Y) / 2.3));
+    let col = [
+      0xff + (0xd8 - 0xff) * t,
+      0x6f + (0x1b - 0x6f) * t,
+      0x91 + (0x55 - 0x91) * t,
+    ];
+    // блик в левой верхней доле
+    const hx = (X + 0.55) / 0.26, hy = (Y - 0.62) / 0.16;
+    if (hx * hx + hy * hy <= 1) col = col.map((c) => c + (255 - c) * 0.45);
+    return col.map(Math.round);
   }
-  return col;
+  return maskable ? [0xff, 0xe4, 0xec] : null;
 }
 
 function render(size, maskable) {
