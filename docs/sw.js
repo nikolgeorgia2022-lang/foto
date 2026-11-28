@@ -1,6 +1,6 @@
 // Оболочка приложения кешируется, чтобы значок открывался и без интернета.
 // Фото сюда не попадают — они в IndexedDB. Меняете файлы — поднимите VERSION.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const FILES = [
   './',
   './index.html',
@@ -23,16 +23,28 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// Сначала сеть (чтобы обновления доходили), без сети — кеш.
+// Сначала кеш, сеть — в фоне. Раньше было наоборот, и при плохой связи
+// (сеть есть, но не отвечает) запрос висел без ограничения времени:
+// приложение «не открывалось», пока браузер не сдастся. Обновление
+// приходит со второго запуска.
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        const copy = res.clone();
-        caches.open(VERSION).then((c) => c.put(e.request, copy));
-        return res;
-      })
-      .catch(() => caches.match(e.request, { ignoreSearch: true }))
+    caches.match(e.request, { ignoreSearch: true }).then((cached) => {
+      const net = fetch(e.request)
+        .then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(VERSION).then((c) => c.put(e.request, copy));
+          }
+          return res;
+        })
+        .catch(() => cached || Response.error());
+      if (cached) {
+        e.waitUntil(net.catch(() => {}));
+        return cached;
+      }
+      return net;
+    })
   );
 });

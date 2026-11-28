@@ -59,13 +59,17 @@ main { padding: 0 12px calc(16px + env(safe-area-inset-bottom)); }
 }
 @media (min-width: 520px) { .grid { grid-template-columns: repeat(3, 1fr); } }
 
+/* Квадрат через padding-top, а не aspect-ratio: старые браузеры
+   (Chrome до 88, Firefox до 89) его не знают, и превью схлопывались в ноль. */
 .grid li {
-  aspect-ratio: 1;
+  position: relative;
+  padding-top: 100%;
   border-radius: 12px;
   overflow: hidden;
   background: var(--surface);
 }
 .grid button {
+  position: absolute; top: 0; left: 0;
   display: block; width: 100%; height: 100%;
   padding: 0; border: 0; background: none;
 }
@@ -87,12 +91,12 @@ main { padding: 0 12px calc(16px + env(safe-area-inset-bottom)); }
 
 /* Просмотр */
 .viewer {
-  position: fixed; inset: 0;
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0;
   z-index: 10;
   background: #000;
 }
 .stage {
-  position: absolute; inset: 0;
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0;
   overflow: hidden;
   touch-action: none;
   display: grid; place-items: center;

@@ -91,7 +91,9 @@ function render() {
       thumbUrls.delete(id);
     }
   }
-  grid.replaceChildren(...photos.map((p, i) => {
+  // textContent + append, а не replaceChildren: того нет в Chrome до 86.
+  grid.textContent = '';
+  grid.append(...photos.map((p, i) => {
     let url = thumbUrls.get(p.id);
     if (!url) {
       url = URL.createObjectURL(p.thumb);
