@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Важные фото</title>
+  <meta name="theme-color" content="#111111">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <h1>Важные фото</h1>
+    <span id="count" class="count"></span>
+    <button id="addBtn" class="icon-btn" aria-label="Добавить фото">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <section id="empty" class="empty" hidden>
+      <p>Здесь будут ваши фото — до 10 штук.<br>Они хранятся только в этом телефоне.</p>
+      <button id="emptyAdd" class="primary">Выбрать фото</button>
+    </section>
+    <ul id="grid" class="grid"></ul>
+  </main>
+
+  <input id="picker" type="file" accept="image/*" multiple hidden>
+
+  <!-- Просмотр во весь экран -->
+  <div id="viewer" class="viewer" hidden>
+    <div id="stage" class="stage">
+      <img id="full" alt="">
+    </div>
+    <div class="viewer-top">
+      <button id="closeBtn" class="icon-btn" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <span id="pos" class="count"></span>
+      <button id="delBtn" class="icon-btn" aria-label="Убрать фото">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
